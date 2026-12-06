@@ -90,6 +90,24 @@ afterEach(() => {
 })
 
 describe('model menu row decorations (MODEL_MENU_ROW_AREA)', () => {
+  it('always shows model namespaces in catalog rows', async () => {
+    getGlobalModelOptions.mockResolvedValue({
+      providers: [
+        {
+          models: ['glm-5.2', 'ZHIPU/GLM-5.2', 'kimi/kimi-k2.6'],
+          name: 'Bailian',
+          slug: 'bailian'
+        }
+      ]
+    })
+
+    renderMenu()
+
+    await screen.findByText('ZHIPU/GLM 5.2')
+    expect(screen.getByText('GLM 5.2')).toBeTruthy()
+    await screen.findByText('kimi/Kimi K2.6')
+  })
+
   it('paints a contributed icon and badge in the row slots, skipping a throwing decorator', async () => {
     const dispose = [
       registry.register({
@@ -559,9 +577,9 @@ describe('the current model the catalog omits (#57534)', () => {
 
     // The current model paints as its own family row (humanized name), ahead
     // of the catalog's families, and stays selectable.
-    const row = (await screen.findByText('Qwen 2.5 72B Instruct')).closest('[role="menuitem"]')!
+    const row = (await screen.findByText('qwen/Qwen 2.5 72B Instruct')).closest('[role="menuitem"]')!
 
-    expect(row.textContent).toContain('Qwen 2.5 72B Instruct')
+    expect(row.textContent).toContain('qwen/Qwen 2.5 72B Instruct')
   })
 
   it.each(['openai-codex', 'review-proxy'])('keeps the current model for a custom endpoint named %s', async slug => {
@@ -595,8 +613,8 @@ describe('the current model the catalog omits (#57534)', () => {
 
     renderMenu({ model: 'qwen/qwen-2.5-72b-instruct', provider: 'nous' })
 
-    await screen.findByText('GPT-4o-mini')
-    expect(screen.queryByText('Qwen 2.5 72B Instruct')).toBeNull()
+    await screen.findByText('openai/GPT-4o-mini')
+    expect(screen.queryByText('qwen/Qwen 2.5 72B Instruct')).toBeNull()
   })
 })
 
@@ -784,7 +802,7 @@ describe('the catalog renders per-model pricing', () => {
 
     renderMenu()
 
-    await screen.findByText('Sonnet 5')
+    await screen.findByText('anthropic/Sonnet 5')
     expect(screen.queryByText('$1.60/$8.00')).toBeNull()
     expect(screen.queryByText('free')).toBeNull()
 
@@ -902,10 +920,9 @@ describe('the catalog renders per-model pricing', () => {
 
     renderMenu()
 
-    // modelDisplayParts prettifies to the bare family name (vendor lives on
-    // the provider group row), so the row reads "Sonnet 5", not "Claude
-    // Sonnet 5".
-    await screen.findByText('Sonnet 5')
+    // Catalog rows retain the model namespace; the provider group remains
+    // separate, so this row reads "anthropic/Sonnet 5".
+    await screen.findByText('anthropic/Sonnet 5')
     expect(screen.queryByText(/\/Mtok/)).toBeNull()
     expect(screen.queryByText('free')).toBeNull()
   })

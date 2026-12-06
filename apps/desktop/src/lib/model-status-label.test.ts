@@ -9,6 +9,14 @@ import {
 } from './model-status-label'
 
 describe('model-status-label', () => {
+  it('retains the model namespace when requested by catalog surfaces', () => {
+    expect(modelDisplayParts('ZHIPU/GLM-5.2', { showNamespace: true })).toEqual({
+      name: 'ZHIPU/GLM 5.2',
+      tag: ''
+    })
+    expect(modelDisplayParts('kimi/kimi-k3.1-pro', { showNamespace: true }).name).toBe('kimi/Kimi K3.1 Pro')
+  })
+
   it('strips trailing date-pin snapshots and dots hyphenated Anthropic versions', () => {
     expect(displayModelName('claude-opus-4-5-20251101')).toBe('Opus 4.5')
     expect(displayModelName('anthropic/claude-haiku-4-5-20251001')).toBe('Haiku 4.5')

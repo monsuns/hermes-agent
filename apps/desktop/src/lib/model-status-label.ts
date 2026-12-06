@@ -177,9 +177,17 @@ function splitTrailingTags(base: string): { base: string; variant: string; quant
 }
 
 /** Split a model id into a clean display name plus an optional grayed variant
- *  tag, so distinct ids (e.g. `…-4.8` vs `…-4.8-fast`) don't collapse. */
-export function modelDisplayParts(model: string): { name: string; tag: string } {
-  let { base, variant, quant } = splitTrailingTags(modelBaseId(model))
+ *  tag, so distinct ids (e.g. `…-4.8` vs `…-4.8-fast`) don't collapse.
+ *  Namespaces stay hidden by default because provider groups usually supply
+ *  that context; catalog surfaces opt in to always show the full namespace. */
+export function modelDisplayParts(
+  model: string,
+  options: { showNamespace?: boolean } = {}
+): { name: string; tag: string } {
+  const trimmed = model.trim()
+  const slash = trimmed.lastIndexOf('/')
+  const namespace = slash > 0 ? trimmed.slice(0, slash) : ''
+  let { base, variant, quant } = splitTrailingTags(modelBaseId(trimmed))
 
   const tags = [variant, quant].filter(Boolean)
 
@@ -196,7 +204,10 @@ export function modelDisplayParts(model: string): { name: string; tag: string } 
   // Drop a trailing date-pin (`…-20251101`) — snapshot noise, not a name.
   base = base.replace(/-\d{8}$/, '')
 
-  return { name: prettifyBase(base) || model.trim() || 'No model', tag: tags.join(' ') }
+  const displayBase = prettifyBase(base) || trimmed || 'No model'
+  const name = options.showNamespace && namespace && displayBase !== trimmed ? `${namespace}/${displayBase}` : displayBase
+
+  return { name, tag: tags.join(' ') }
 }
 
 /** Friendly one-line model name for menus and the status bar. The variant
